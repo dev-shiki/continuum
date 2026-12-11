@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continuum - Walrasian Functional Liquidity Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F4F1EA;
+      --sheet: #FCFBF8;
+      --ink: #121211;
+      --ink-2: #4A4843;
+      --muted: #78746B;
+      --rule: #D8D3C8;
+      --rule-strong: #121211;
+      --vermilion: #D9411E;
+      --forest: #0F6B43;
+      --forest-bg: #E7F4ED;
+      --vermilion-bg: #FCECE8;
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top institutional masthead */
+    .masthead {
+      background: var(--sheet);
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 10px 28px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      min-width: 0;
+    }
+    .wordmark {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .meta-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--forest);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Market model summary bar */
+    .desk-banner {
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule-strong);
+      padding: 11px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+    .desk-copy {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 980px;
+    }
+    .desk-copy strong {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--sheet);
+      padding: 2px 6px;
+      margin-right: 8px;
+      vertical-align: 1px;
+    }
+    .desk-copy code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 0 4px;
+    }
+    .audit-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--forest);
+      background: var(--forest-bg);
+      border: 1px solid var(--forest);
+      padding: 3px 8px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .audit-chip:hover {
+      background: var(--forest);
+      color: #fff;
+    }
+
+    /* Buttons: sharp architectural edges */
+    button {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border: 1px solid var(--rule-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    button:hover:not(:disabled) { background: var(--ink); color: var(--sheet); }
+    button:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.solid {
+      background: var(--ink);
+      color: var(--sheet);
+      border-color: var(--ink);
+    }
+    button.solid:hover:not(:disabled) { background: var(--vermilion); border-color: var(--vermilion); }
+    button.forest-solid {
+      background: var(--forest);
+      color: #fff;
+      border-color: var(--forest);
+    }
+    button.forest-solid:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+    button.subtle {
+      border-color: var(--rule);
+      color: var(--ink-2);
+    }
+    button.subtle:hover:not(:disabled) { border-color: var(--ink); background: transparent; color: var(--ink); }
+    button.fn-btn {
+      text-transform: none;
+      letter-spacing: 0.01em;
+    }
+
+    /* Architectural 2-column split */
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      min-height: calc(100vh - 96px);
+    }
+    @media (max-width: 1080px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    .main-col {
+      border-right: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      min-width: 0;
+    }
+    @media (max-width: 1080px) {
+      .main-col { border-right: none; border-bottom: 1px solid var(--rule-strong); }
+    }
+
+    /* Live Market Selector Bar */
+    .market-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--paper);
+    }
+    .market-tab {
+      border: none;
+      border-right: 1px solid var(--rule-strong);
+      padding: 12px 20px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font-size: 11px;
+      text-transform: none;
+      letter-spacing: 0.01em;
+    }
+    .market-tab:last-child { border-right: none; }
+    .market-tab:hover:not(:disabled) {
+      background: var(--sheet);
+      color: var(--ink);
+    }
+    .market-tab.is-active {
+      background: var(--ink);
+      color: var(--sheet);
+    }
+    .market-tab.is-active:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--sheet);
+    }
+    .market-tab-title {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .market-tab-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border: 1px solid currentColor;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .masthead, .desk-banner { padding: 10px 16px; }
+      .market-selector { grid-template-columns: 1fr; }
+      .market-tab { border-right: none; border-bottom: 1px solid var(--rule); padding: 10px 16px; }
+      .market-tab:last-child { border-bottom: none; }
+      .hero-band, .surface-section, .ledger-section, .rail-block { padding-left: 16px; padding-right: 16px; }
+      .hero-price { font-size: 38px; }
+      .kpi-strip { gap: 14px 20px; }
+      .kpi-item { padding-left: 12px; }
+    }
+
+    /* Hero price & KPI ledger strip */
+    .hero-band {
+      padding: 22px 28px 20px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .pair-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .hero-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .hero-price {
+      font-family: var(--serif);
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hero-unit {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kpi-strip {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .kpi-item {
+      border-left: 1px solid var(--rule);
+      padding-left: 14px;
+    }
+    .kpi-item .k {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .kpi-item .v {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+    .kpi-item .v.pos { color: var(--forest); }
+
+    /* Surface chart frame */
+    .surface-section {
+      padding: 20px 28px 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink);
+    }
+    .section-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #svg-container {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      padding: 8px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    #svg-container img, #svg-container svg { width: 100%; height: auto; display: block; }
+    .ext-links {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+    }
+    .ext-links a, .row-link {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 1px;
+    }
+    .row-link { font-size: 12px; color: var(--ink); font-weight: 600; }
+    .ext-links a:hover, .row-link:hover { color: var(--vermilion); border-color: var(--vermilion); }
+
+    /* Architectural ledger tables */
+    .ledger-section {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ledger-section:last-child { border-bottom: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    th {
+      text-align: left;
+      padding: 8px 6px;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    td.empty-cell {
+      white-space: normal;
+      color: var(--muted);
+      padding: 12px 6px;
+    }
+    tr:hover td:not(.empty-cell) { background: var(--paper); }
+    th.num, td.num { text-align: right; }
+    .addr { font-size: 11px; color: var(--ink-2); }
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+    }
+    .pill-forest { color: var(--forest); background: var(--forest-bg); }
+    .pill-vermilion { color: var(--vermilion); background: var(--vermilion-bg); }
+    .pill-muted { color: var(--ink-2); background: var(--paper); }
+
+    /* Right execution & simulator rail */
+    .rail {
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .rail-block {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .rail-block:last-child { border-bottom: none; }
+
+    .rail-heading {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .rail-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      margin-bottom: 5px;
+    }
+    .field input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      background: var(--sheet);
+      border: 1px solid var(--rule-strong);
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--vermilion);
+    }
+
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      margin-bottom: 14px;
+    }
+    .mode-bar button {
+      border: none;
+      border-right: 1px solid var(--rule-strong);
+      padding: 8px 6px;
+      font-size: 10px;
+    }
+    .mode-bar button:last-child { border-right: none; }
+    .mode-bar button.is-buy { background: var(--forest); color: #fff; }
+    .mode-bar button.is-sell { background: var(--vermilion); color: #fff; }
+    .mode-bar button.is-clear { background: var(--ink); color: var(--sheet); }
+
+    .preview-strip {
+      padding: 8px 10px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    .preview-strip.warn {
+      border-left-color: var(--vermilion);
+      background: var(--vermilion-bg);
+      color: var(--vermilion);
+    }
+
+    .btn-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-stack .span-2 { grid-column: 1 / -1; }
+
+    .cancel-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .cancel-row input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .cancel-row input[type="number"]:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .console {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 44px;
+    }
+    .console.ok {
+      border-color: var(--forest);
+      border-left-width: 3px;
+      background: var(--forest-bg);
+      color: var(--forest);
+    }
+    .console.err {
+      border-color: var(--vermilion);
+      border-left-width: 3px;
+      background: var(--vermilion-bg);
+      color: var(--vermilion);
+    }
+
+    /* Simulator controls & Side-by-Side Savings Meter */
+    .side-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      margin-bottom: 14px;
+    }
+    .side-toggle button {
+      border: none;
+      padding: 8px 10px;
+    }
+    .side-toggle button:first-child { border-right: 1px solid var(--rule-strong); }
+    .side-toggle button.active-buy { background: var(--forest); color: #fff; }
+    .side-toggle button.active-sell { background: var(--vermilion); color: #fff; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+      margin: 4px 0 12px;
+      cursor: pointer;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+    }
+    .compare-cell {
+      padding: 11px 12px;
+    }
+    .compare-cell:first-child { border-right: 1px solid var(--rule-strong); }
+    .compare-cell .k {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .compare-cell .v {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .compare-cell .s {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .meter-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--sheet);
+      border: 1px solid var(--rule-strong);
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .meter-row {
+      margin-bottom: 8px;
+    }
+    .meter-row:last-child {
+      margin-bottom: 0;
+    }
+    .meter-lbl {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 8px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      display: flex;
+      overflow: hidden;
+    }
+    .meter-seg-slip {
+      background: #E07A5F;
+      height: 100%;
+    }
+    .meter-seg-mev {
+      background: var(--vermilion);
+      height: 100%;
+    }
+    .meter-seg-walras {
+      background: var(--forest);
+      height: 100%;
+    }
+
+    .savings-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--forest-bg);
+      border-left: 3px solid var(--forest);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--forest);
+      font-weight: 500;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand-group">
+      <div class="wordmark">Continuum</div>
+      <div class="meta-tag"><span class="live-dot"></span><span id="rpc-status">onyx-1 | Connecting</span></div>
+      <div class="meta-tag">Walrasian Functional DEX | Gno v1.8</div>
+    </div>
+    <div class="masthead-actions">
+      <button id="btn-refresh" class="subtle" type="button">Refresh RPC</button>
+      <button id="btn-adena" class="solid" type="button">Connect Adena</button>
+    </div>
+  </header>
+
+  <section class="desk-banner" aria-label="Protocol summary">
+    <p class="desk-copy">
+      <strong>Batch Model</strong>Every matched buyer and seller in a batch settles at one uniform equilibrium price <code>p*</code> with zero sandwich MEV. Liquidity providers deploy Go pricing curves inside isolated <code>cur.Sub</code> bank vaults.
+    </p>
+    <a class="audit-chip" href="https://onyx.testnets.gno.land/r/nym-parallax804/parallax" target="_blank" rel="noreferrer">Parallax Audit #1: SHA-256 583ab757...27b1ab</a>
+  </section>
+
+  <div class="shell">
+    <main class="main-col">
+      <nav class="market-selector" role="tablist" aria-label="Live Continuum markets">
+        <button id="mkt-tab-1" class="market-tab is-active" type="button" role="tab" aria-selected="true">
+          <span class="market-tab-title">Market #1: EMBR / ugnot (Native)</span>
+          <span class="market-tab-badge">3 Vaults | Native Bank</span>
+        </button>
+        <button id="mkt-tab-2" class="market-tab" type="button" role="tab" aria-selected="false">
+          <span class="market-tab-title">Market #2: EMBR / gnUSDC (GRC20/GRC20)</span>
+          <span class="market-tab-badge">2 Vaults | Pure GRC20</span>
+        </button>
+      </nav>
+
+      <section class="hero-band">
+        <div>
+          <div class="pair-eyebrow" id="m-eyebrow">Market #1 | EMBR / ugnot | Uniform Clearing Equilibrium</div>
+          <div class="hero-price-row">
+            <div class="hero-price" id="m-last">--</div>
+            <div class="hero-unit" id="m-unit">ugnot / EMBR</div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <div class="k">Live Preview p*</div>
+            <div class="v pos" id="m-prev">--</div>
+          </div>
+          <div class="kpi-item">
+            <div class="k">Matched Volume</div>
+            <div class="v" id="m-vol">--</div>
+          </div>
+          <div class="kpi-item">
+            <div class="k">Batches / Fee</div>
+            <div class="v" id="m-batch">--</div>
+          </div>
+          <div class="kpi-item">
+            <div class="k">Evicted (64 Cap)</div>
+            <div class="v" id="m-evicted">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="surface-section">
+        <div class="section-head">
+          <span class="section-title">On-Chain Walrasian Equilibrium Surface</span>
+          <span class="section-meta" id="surface-meta">Rendered from r/nym-continuum418/continuum:market/1 vm/qrender</span>
+        </div>
+        <div id="svg-container">Fetching live Base64 SVG from onyx-1...</div>
+        <div class="ext-links">
+          <a id="lnk-home" href="https://onyx.testnets.gno.land/r/nym-continuum418/continuum" target="_blank" rel="noreferrer">gnoweb: continuum</a>
+          <a id="lnk-mkt1" href="https://onyx.testnets.gno.land/r/nym-continuum418/continuum:market/1" target="_blank" rel="noreferrer">gnoweb: :market/1</a>
+          <a id="lnk-mkt2" href="https://onyx.testnets.gno.land/r/nym-continuum418/continuum:market/2" target="_blank" rel="noreferrer">gnoweb: :market/2</a>
+          <a id="lnk-agent" href="https://onyx.testnets.gno.land/r/nym-continuum418/continuum:agent" target="_blank" rel="noreferrer">gnoweb: :agent Feed</a>
+          <a id="lnk-arena" href="https://onyx.testnets.gno.land/r/nym-continuum418/arena" target="_blank" rel="noreferrer">gnoweb: arena</a>
+          <a id="lnk-grc20-embr" href="https://onyx.testnets.gno.land/r/nt/grc20reg/v0:gno.land/r/nym-continuum418/arena.EMBR" target="_blank" rel="noreferrer">grc20reg: EMBR</a>
+          <a id="lnk-grc20-usdc" href="https://onyx.testnets.gno.land/r/nt/grc20reg/v0:gno.land/r/nym-continuum418/arena.gnUSDC" target="_blank" rel="noreferrer">grc20reg: gnUSDC</a>
+        </div>
+      </section>
+
+      <section class="ledger-section">
+        <div class="section-head">
+          <span class="section-title">Isolated cur.Sub("v/&lt;id&gt;") Functional Vaults</span>
+          <span class="section-meta" id="vault-count">0 vaults</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Vault</th>
+                <th>Pricing Manifold</th>
+                <th>Sub-Realm Address</th>
+                <th class="num">Base (EMBR)</th>
+                <th class="num" id="th-vault-quote">Quote (ugnot)</th>
+                <th class="num">Fills</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody id="vault-rows">
+              <tr><td colspan="7" class="empty-cell">Loading live vaults from onyx-1...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ledger-section">
+        <div class="section-head">
+          <span class="section-title">Pending CoW Intents</span>
+          <span class="section-meta" id="intent-count">0 resting</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Intent</th>
+                <th>Side</th>
+                <th class="num">Base (EMBR)</th>
+                <th class="num">Limit Price</th>
+                <th class="num">Escrow</th>
+              </tr>
+            </thead>
+            <tbody id="intent-rows">
+              <tr><td colspan="5" class="empty-cell">Querying pending intent queue...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ledger-section">
+        <div class="section-head">
+          <span class="section-title">Uniform-Price Clearing History</span>
+          <span class="section-meta" id="batch-count">0 batches</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th class="num">Height</th>
+                <th class="num">Uniform p*</th>
+                <th class="num">Matched EMBR</th>
+                <th class="num" id="th-batch-gross">Gross (ugnot)</th>
+                <th class="num" id="th-batch-fee">Fee (ugnot)</th>
+                <th class="num">Vaults</th>
+                <th class="num">Orders</th>
+              </tr>
+            </thead>
+            <tbody id="batch-rows">
+              <tr><td colspan="8" class="empty-cell">Loading batch history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rail">
+      <section class="rail-block">
+        <div class="rail-heading">
+          <span>Sequential AMM vs. Uniform p*</span>
+          <span class="meta-tag" style="color:var(--forest);">Zero-Wallet</span>
+        </div>
+        <div class="rail-sub" id="sim-sub">Side-by-side execution meter comparing xy=k slippage + mempool sandwich exposure against Continuum uniform clearing.</div>
+
+        <div class="side-toggle">
+          <button id="sim-side-buy" class="active-buy" type="button">Buy EMBR</button>
+          <button id="sim-side-sell" type="button">Sell EMBR</button>
+        </div>
+
+        <div class="field" style="margin-bottom:4px;">
+          <label for="sim-qty"><span>Order Size</span><strong id="sim-qty-lbl">1,500 EMBR</strong></label>
+          <input id="sim-qty" type="range" min="100" max="6000" step="100" value="1500" />
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-cell">
+            <div class="k">Continuum Uniform p*</div>
+            <div class="v" id="sim-walras" style="color:var(--forest);">--</div>
+            <div class="s" id="sim-walras-sub">20 bps fee | 0 bps sandwich MEV</div>
+          </div>
+          <div class="compare-cell">
+            <div class="k">Sequential AMM (xy=k)</div>
+            <div class="v" id="sim-amm" style="color:var(--vermilion);">--</div>
+            <div class="s" id="sim-amm-sub">xy=k slippage + sandwich drag</div>
+          </div>
+        </div>
+
+        <div class="meter-box" aria-label="Execution drag comparison in basis points">
+          <div class="meter-head">
+            <span>Execution Drag Breakdown</span>
+            <span id="sim-bps-saved">+0 bps saved</span>
+          </div>
+          <div class="meter-row">
+            <div class="meter-lbl">
+              <span>Sequential AMM (Slip + Sandwich)</span>
+              <span id="meter-amm-lbl" style="color:var(--vermilion);">-- bps</span>
+            </div>
+            <div class="meter-track">
+              <div id="meter-bar-slip" class="meter-seg-slip" style="width:25%;"></div>
+              <div id="meter-bar-mev" class="meter-seg-mev" style="width:15%;"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-lbl">
+              <span>Continuum Uniform p* (0 MEV)</span>
+              <span id="meter-walras-lbl" style="color:var(--forest);">-- bps</span>
+            </div>
+            <div class="meter-track">
+              <div id="meter-bar-walras" class="meter-seg-walras" style="width:14%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="savings-bar" id="sim-impact">Calculating live equilibrium delta...</div>
+        <div class="console" id="sim-note" style="margin-top:10px;min-height:auto;">Anchored to live Market #1 reserves.</div>
+      </section>
+
+      <section class="rail-block">
+        <div class="rail-heading">
+          <span>Submit Intent</span>
+          <span class="meta-tag" id="wallet-addr">Not connected</span>
+        </div>
+        <div class="rail-sub" id="order-rail-sub">Post a limit intent to Market #1 (EMBR/ugnot), settle a Walrasian batch, or copy the gnokey CLI command.</div>
+
+        <div class="mode-bar" role="tablist" aria-label="Execution mode">
+          <button id="mode-buy" class="is-buy" type="button" role="tab" aria-selected="true">Buy Intent</button>
+          <button id="mode-sell" type="button" role="tab" aria-selected="false">Sell Intent</button>
+          <button id="mode-clear" type="button" role="tab" aria-selected="false">ClearBatch</button>
+        </div>
+
+        <div id="intent-inputs">
+          <div class="field">
+            <label for="in-qty"><span id="lbl-qty">Quantity (EMBR)</span><span id="lbl-qty-hint">Min 1 EMBR (escrow &gt;= 100 ugnot)</span></label>
+            <input id="in-qty" type="number" value="500" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="in-price"><span id="lbl-price">Max Limit Price (1e6 scale)</span><span id="lbl-price-fmt">2.4000 ugnot/EMBR</span></label>
+            <input id="in-price" type="number" value="2400000" min="500000" max="5000000" step="1000" />
+          </div>
+        </div>
+
+        <div class="preview-strip" id="intent-preview">Direct ugnot buy on Market #1: attaches 1,200 ugnot (-send 1200ugnot, no token faucet needed).</div>
+
+        <div id="actions-buy-native" class="btn-stack">
+          <button id="btn-buy-native" class="forest-solid fn-btn span-2" type="button">SubmitBuyIntent("1", 500, 2400000) | ugnot</button>
+          <button id="btn-clear-buy-native" class="subtle fn-btn span-2" type="button">ClearBatch(1) | 95M Gas</button>
+        </div>
+
+        <div id="actions-buy-grc20" class="btn-stack hidden">
+          <button id="btn-faucet-usdc" class="subtle fn-btn" type="button">1. Claim 10k gnUSDC (FaucetUSDC)</button>
+          <button id="btn-approve-usdc" class="subtle fn-btn" type="button">2. Approve gnUSDC</button>
+          <button id="btn-buy-grc20" class="forest-solid fn-btn span-2" type="button">3. SubmitBuyIntentGRC20("2", 500, 2400000)</button>
+          <button id="btn-clear-buy-grc20" class="subtle fn-btn span-2" type="button">ClearBatch(2) | 95M Gas</button>
+        </div>
+
+        <div id="actions-sell" class="btn-stack hidden">
+          <button id="btn-faucet-embr" class="subtle fn-btn" type="button">1. Claim 10k EMBR (Faucet)</button>
+          <button id="btn-approve-embr" class="subtle fn-btn" type="button">2. Approve EMBR</button>
+          <button id="btn-sell" class="solid fn-btn span-2" type="button">3. SubmitSellIntent("1", 500, 1800000)</button>
+          <button id="btn-clear-sell" class="subtle fn-btn span-2" type="button">ClearBatch(1) | 95M Gas</button>
+        </div>
+
+        <div id="actions-clear" class="btn-stack hidden">
+          <button id="btn-clear-main" class="solid fn-btn span-2" type="button">Execute ClearBatch(1) | 95M Gas</button>
+        </div>
+
+        <div class="btn-stack" style="margin-top:8px;">
+          <button id="btn-copy-cli" class="fn-btn span-2" type="button">Copy gnokey CLI (Buy Intent #1)</button>
+        </div>
+
+        <div class="cancel-row">
+          <input id="in-cancel-id" type="number" min="1" step="1" aria-label="Pending Intent ID to cancel" placeholder="Intent ID (e.g. 2)" />
+          <button id="btn-cancel" class="subtle fn-btn" type="button">CancelIntent(1, #)</button>
+        </div>
+
+        <div class="console" id="tx-log">Ready. Connect Adena on onyx-1 or copy the gnokey CLI command above.</div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    const ONYX_RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+    const GNOWEB_ORIGIN = "https://onyx.testnets.gno.land";
+    const CONTINUUM_PKG = "gno.land/r/nym-continuum418/continuum";
+    const ARENA_PKG = "gno.land/r/nym-continuum418/arena";
+    const CONTINUUM_HUB_ADDR = "g1mfh6ks7gaqd6faksmsywy783uvxn0a052d0zgu";
+
+    const MARKET_META = {
+      1: {
+        id: 1,
+        pair: "EMBR / ugnot",
+        quoteDenom: "ugnot",
+        isGRC20Quote: false,
+        eyebrow: "Market #1 | EMBR / ugnot | Native Bank Uniform Clearing",
+        defaultReserve: 29400,
+        defaultSpot: 2.0814
+      },
+      2: {
+        id: 2,
+        pair: "EMBR / gnUSDC",
+        quoteDenom: "gnUSDC",
+        isGRC20Quote: true,
+        eyebrow: "Market #2 | EMBR / gnUSDC | Pure GRC20/GRC20 Uniform Clearing",
+        defaultReserve: 19500,
+        defaultSpot: 2.0785
+      }
+    };
+
+    const PRICE_SCALE = 1000000;
+    const PRICE_MIN_RAW = 500000;
+    const PRICE_MAX_RAW = 5000000;
+    const MIN_BUY_QUOTE = 100;
+    const MIN_SELL_BASE_EMBR = 10;
+
+    const GAS_CLEAR_BATCH = { wanted: 95000000, fee: 500000 };
+    const GAS_INTENT_CALL = { wanted: 35000000, fee: 200000 };
+
+    const UTF8_ENCODER = new TextEncoder();
+    const UTF8_DECODER = new TextDecoder();
+    const HTML_ESCAPE_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+    let activeMarketId = 1;
+    let connectedWallet = "";
+    let liveBaseReserve = MARKET_META[1].defaultReserve;
+    let liveSpotPrice = MARKET_META[1].defaultSpot;
+    let simSide = "buy";
+    let intentMode = "buy";
+    let rpcReqSeq = 0;
+
+    function getActiveMarket() {
+      return MARKET_META[activeMarketId] || MARKET_META[1];
+    }
+
+    function esc(raw) {
+      return String(raw ?? "").replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
+    }
+
+    function fmtNum(n) {
+      return Number(n).toLocaleString("en-US");
+    }
+
+    function fmtIntDisplay(raw) {
+      const s = String(raw ?? "").trim();
+      if (/^\d+$/.test(s)) {
+        return Number(s).toLocaleString("en-US");
+      }
+      return s;
+    }
+
+    function utf8ToHex(text) {
+      const bytes = UTF8_ENCODER.encode(text);
+      let hex = "0x";
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    }
+
+    function base64ToUtf8(b64Text) {
+      const bin = atob(b64Text);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return UTF8_DECODER.decode(out);
+    }
+
+    async function rpcAbciRead(queryPath, payload) {
+      const endpoint = `${ONYX_RPC_URL}/abci_query?path="${encodeURIComponent(queryPath)}"&data=${utf8ToHex(payload)}`;
+      const response = await fetch(endpoint);
+      if (!response.ok) {
+        throw new Error(`RPC HTTP ${response.status}`);
+      }
+      const envelope = await response.json();
+      const respBase = envelope?.result?.response?.ResponseBase;
+      if (respBase?.Error) {
+        throw new Error(typeof respBase.Error === "string" ? respBase.Error : JSON.stringify(respBase.Error));
+      }
+      if (!respBase?.Data) {
+        throw new Error("ABCI response contained no payload data");
+      }
+      return base64ToUtf8(respBase.Data);
+    }
+
+    function parseMarketMarkdown(md) {
+      const svgMatch = md.match(/data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+/);
+      const lastMatch = md.match(/\*\*Last Clearing Price:\*\*\s*`([^`]+)`/);
+      const prevMatch = md.match(/\*\*Live Preview Price:\*\*\s*`([^`]+)`\s*\(match\s*`([^`]+)`/);
+      const feeMatch = md.match(/\*\*Fee:\*\*\s*`([^`]+)`/);
+      const batchMatch = md.match(/\*\*Batches:\*\*\s*`([^`]+)`/);
+      const evictedMatch = md.match(/\*\*Evicted:\*\*\s*`([^`]+)`/);
+
+      const vaults = [];
+      const pending = [];
+      const batches = [];
+      let activeTable = "";
+
+      for (const rawLine of md.split("\n")) {
+        const line = rawLine.trim();
+        if (line.startsWith("## Isolated Sub-Realm")) { activeTable = "vaults"; continue; }
+        if (line.startsWith("## Pending")) { activeTable = "pending"; continue; }
+        if (line.startsWith("## Recent Walrasian")) { activeTable = "batches"; continue; }
+        if (!line.startsWith("|") || line.startsWith("|---") || line.startsWith("|---:") || line.startsWith("|------:") || line.startsWith("|-------:")) {
+          continue;
+        }
+        if (line.includes("| Vault |") || line.includes("| Intent |") || line.includes("| Batch |")) {
+          continue;
+        }
+        const cells = line
+          .split("|")
+          .slice(1, -1)
+          .map(cell => cell.trim().replace(/`/g, "").replace(/\*\*/g, ""));
+
+        if (activeTable === "vaults" && cells.length >= 7) {
+          const linkMatch = cells[0].match(/\[([^\]]+)\]\(([^)]+)\)/);
+          vaults.push({
+            id: linkMatch ? linkMatch[1] : cells[0],
+            href: linkMatch ? `${GNOWEB_ORIGIN}${linkMatch[2]}` : `${GNOWEB_ORIGIN}/r/nym-continuum418/continuum`,
+            law: cells[1],
+            addr: cells[2],
+            base: cells[3],
+            quote: cells[4],
+            fills: cells[5],
+            state: cells[6]
+          });
+        } else if (activeTable === "pending" && cells.length >= 5) {
+          pending.push({
+            id: cells[0],
+            side: cells[1],
+            base: cells[2],
+            limit: cells[3],
+            escrow: cells[4]
+          });
+        } else if (activeTable === "batches" && cells.length >= 8) {
+          batches.push({
+            id: cells[0],
+            height: cells[1],
+            price: cells[2],
+            matched: cells[3],
+            gross: cells[4],
+            fee: cells[5],
+            vaults: cells[6],
+            orders: cells[7]
+          });
+        }
+      }
+
+      const lastPriceNum = lastMatch ? (lastMatch[1].trim().split(/\s+/)[0] || "--") : "--";
+      const prevPriceNum = prevMatch ? (prevMatch[1].trim().split(/\s+/)[0] || "--") : "--";
+
+      return {
+        svgUri: svgMatch ? svgMatch[0] : "",
+        lastP: lastPriceNum,
+        prevP: prevMatch ? `${prevPriceNum} (match ${prevMatch[2]})` : "--",
+        fee: feeMatch ? feeMatch[1] : "20 bps",
+        batchCount: batchMatch ? batchMatch[1] : "0",
+        evicted: evictedMatch ? evictedMatch[1] : "0",
+        vaults,
+        pending,
+        batches
+      };
+    }
+
+    function rethemeSVGForEditorialPaper(dataUri) {
+      try {
+        const b64 = dataUri.replace(/^data:image\/svg\+xml;base64,/, "");
+        let svg = base64ToUtf8(b64);
+        const replacements = [
+          [/CYAN=Equilibrium p\*/g, "INK=Equilibrium p*"],
+          [/#0b0f14/gi, "#FCFBF8"],
+          [/#0f1621/gi, "#F4F1EA"],
+          [/#141d2b/gi, "#ECE8DF"],
+          [/#1e293b/gi, "#D8D3C8"],
+          [/#334155/gi, "#C7C1B5"],
+          [/#e2e8f0/gi, "#121211"],
+          [/#f8fafc/gi, "#121211"],
+          [/#94a3b8/gi, "#57534E"],
+          [/#64748b/gi, "#78746B"],
+          [/#38bdf8/gi, "#121211"],
+          [/#10b981/gi, "#0F6B43"],
+          [/#34d399/gi, "#0F6B43"],
+          [/#f43f5e/gi, "#D9411E"],
+          [/#fb7185/gi, "#D9411E"],
+          [/#f59e0b/gi, "#B45309"]
+        ];
+        for (const [pattern, target] of replacements) {
+          svg = svg.replace(pattern, target);
+        }
+        const encodedBytes = UTF8_ENCODER.encode(svg);
+        let binary = "";
+        for (let i = 0; i < encodedBytes.length; i++) {
+          binary += String.fromCharCode(encodedBytes[i]);
+        }
+        return "data:image/svg+xml;base64," + btoa(binary);
+      } catch (_) {
+        return dataUri;
+      }
+    }
+
+    function setConsoleMessage(el, tone, message) {
+      el.className = tone === "ok" ? "console ok" : tone === "err" ? "console err" : "console";
+      el.textContent = message;
+    }
+
+    function parseWholeInt(rawValue) {
+      const trimmed = String(rawValue ?? "").trim();
+      if (!/^\d+$/.test(trimmed)) return NaN;
+      const parsed = Number(trimmed);
+      return Number.isSafeInteger(parsed) ? parsed : NaN;
+    }
+
+    function validateBuyOrder() {
+      const mkt = getActiveMarket();
+      const qty = parseWholeInt(document.getElementById("in-qty").value);
+      const price = parseWholeInt(document.getElementById("in-price").value);
+      if (isNaN(qty) || qty <= 0 || qty > 1000000000) {
+        return { ok: false, error: "Invalid quantity: enter a positive integer EMBR amount." };
+      }
+      if (isNaN(price) || price < PRICE_MIN_RAW || price > PRICE_MAX_RAW) {
+        return { ok: false, error: `Max price must be within [500000, 5000000] (0.5000 to 5.0000 ${mkt.quoteDenom}).` };
+      }
+      const reqQuote = Math.ceil((qty * price) / PRICE_SCALE);
+      if (!Number.isSafeInteger(reqQuote) || isNaN(reqQuote) || reqQuote < MIN_BUY_QUOTE) {
+        return { ok: false, error: `Escrowed quote (${reqQuote || 0} ${mkt.quoteDenom}) must be >= ${MIN_BUY_QUOTE} ${mkt.quoteDenom}.` };
+      }
+      return { ok: true, qty, price, reqQuote };
+    }
+
+    function validateSellOrder(requirePrice) {
+      const mkt = getActiveMarket();
+      const qty = parseWholeInt(document.getElementById("in-qty").value);
+      if (isNaN(qty) || qty < MIN_SELL_BASE_EMBR || qty > 1000000000) {
+        return { ok: false, error: `Sell quantity must be an integer >= ${MIN_SELL_BASE_EMBR} EMBR.` };
+      }
+      if (!requirePrice) {
+        return { ok: true, qty };
+      }
+      const price = parseWholeInt(document.getElementById("in-price").value);
+      if (isNaN(price) || price < PRICE_MIN_RAW || price > PRICE_MAX_RAW) {
+        return { ok: false, error: `Min price must be within [500000, 5000000] (0.5000 to 5.0000 ${mkt.quoteDenom}).` };
+      }
+      return { ok: true, qty, price };
+    }
+
+    function syncOrderRailLabels() {
+      const mkt = getActiveMarket();
+      const mId = String(mkt.id);
+
+      document.getElementById("order-rail-sub").textContent =
+        `Post a limit intent to Market #${mId} (${mkt.pair}), settle a Walrasian batch, or copy the gnokey CLI command.`;
+
+      document.getElementById("btn-clear-buy-native").textContent = `ClearBatch(${mId}) | 95M Gas`;
+      document.getElementById("btn-clear-buy-grc20").textContent = `ClearBatch(${mId}) | 95M Gas`;
+      document.getElementById("btn-clear-sell").textContent = `ClearBatch(${mId}) | 95M Gas`;
+      document.getElementById("btn-clear-main").textContent = `Execute ClearBatch(${mId}) | 95M Gas`;
+      document.getElementById("btn-sell").textContent = `3. Submit Sell Intent (Market #${mId})`;
+      document.getElementById("btn-cancel").textContent = `CancelIntent(${mId}, #)`;
+
+      const showBuyNative = intentMode === "buy" && !mkt.isGRC20Quote;
+      const showBuyGrc20 = intentMode === "buy" && mkt.isGRC20Quote;
+      document.getElementById("intent-inputs").className = intentMode === "clear" ? "hidden" : "";
+      document.getElementById("actions-buy-native").className = showBuyNative ? "btn-stack" : "btn-stack hidden";
+      document.getElementById("actions-buy-grc20").className = showBuyGrc20 ? "btn-stack" : "btn-stack hidden";
+      document.getElementById("actions-sell").className = intentMode === "sell" ? "btn-stack" : "btn-stack hidden";
+      document.getElementById("actions-clear").className = intentMode === "clear" ? "btn-stack" : "btn-stack hidden";
+
+      if (intentMode === "buy") {
+        document.getElementById("lbl-qty-hint").textContent = `Min 1 EMBR (escrow >= 100 ${mkt.quoteDenom})`;
+        document.getElementById("lbl-price").textContent = "Max Limit Price (1e6 scale)";
+        document.getElementById("btn-copy-cli").textContent = mkt.isGRC20Quote
+          ? `Copy gnokey CLI (GRC20 Buy #${mId})`
+          : `Copy gnokey CLI (Buy Intent #${mId})`;
+      } else if (intentMode === "sell") {
+        document.getElementById("lbl-qty-hint").textContent = "Min 10 EMBR";
+        document.getElementById("lbl-price").textContent = "Min Limit Price (1e6 scale)";
+        document.getElementById("btn-copy-cli").textContent = `Copy gnokey CLI (Sell Intent #${mId})`;
+      } else {
+        document.getElementById("btn-copy-cli").textContent = `Copy gnokey CLI (ClearBatch #${mId} | 95M)`;
+      }
+
+      refreshIntentFormPreview();
+    }
+
+    function refreshIntentFormPreview() {
+      const mkt = getActiveMarket();
+      const previewEl = document.getElementById("intent-preview");
+      const priceFmtEl = document.getElementById("lbl-price-fmt");
+      const rawPrice = parseWholeInt(document.getElementById("in-price").value);
+      priceFmtEl.textContent = !isNaN(rawPrice)
+        ? `${(rawPrice / PRICE_SCALE).toFixed(4)} ${mkt.quoteDenom}/EMBR`
+        : "Invalid price";
+
+      if (intentMode === "buy") {
+        const check = validateBuyOrder();
+        if (!check.ok) {
+          previewEl.className = "preview-strip warn";
+          previewEl.textContent = check.error;
+          document.getElementById("btn-buy-native").textContent = `SubmitBuyIntent("${mkt.id}", qty, price) | ugnot`;
+          document.getElementById("btn-buy-grc20").textContent = `3. SubmitBuyIntentGRC20("${mkt.id}", qty, price)`;
+        } else if (!mkt.isGRC20Quote) {
+          previewEl.className = "preview-strip";
+          previewEl.textContent =
+            `Direct ugnot buy on Market #1: attaches ${fmtNum(check.reqQuote)} ugnot (-send ${check.reqQuote}ugnot, no token faucet needed).`;
+          document.getElementById("btn-buy-native").textContent =
+            `SubmitBuyIntent("${mkt.id}", ${check.qty}, ${check.price}) | ${fmtNum(check.reqQuote)} ugnot`;
+        } else {
+          previewEl.className = "preview-strip";
+          previewEl.textContent =
+            `Pure GRC20 buy on Market #2: approve ${fmtNum(check.reqQuote)} gnUSDC to hub ${CONTINUUM_HUB_ADDR}, then call SubmitBuyIntentGRC20("2", ${check.qty}, ${check.price}) with empty send.`;
+          document.getElementById("btn-buy-grc20").textContent =
+            `3. SubmitBuyIntentGRC20("${mkt.id}", ${check.qty}, ${check.price})`;
+        }
+      } else if (intentMode === "sell") {
+        const check = validateSellOrder(true);
+        if (!check.ok) {
+          previewEl.className = "preview-strip warn";
+          previewEl.textContent = check.error;
+          document.getElementById("btn-sell").textContent = `3. SubmitSellIntent("${mkt.id}", qty, price)`;
+        } else {
+          const minProceeds = Math.floor((check.qty * check.price) / PRICE_SCALE);
+          previewEl.className = "preview-strip";
+          previewEl.textContent =
+            `Approve ${fmtNum(check.qty)} EMBR to hub ${CONTINUUM_HUB_ADDR}, then sell on Market #${mkt.id} for >= ${fmtNum(minProceeds)} ${mkt.quoteDenom} gross.`;
+          document.getElementById("btn-sell").textContent =
+            `3. SubmitSellIntent("${mkt.id}", ${check.qty}, ${check.price})`;
+        }
+      } else {
+        previewEl.className = "preview-strip";
+        previewEl.textContent =
+          `ClearBatch(${mkt.id}) solves Z(p*) = 0 across all active vaults + pending intents on Market #${mkt.id} (gasWanted: ${fmtNum(GAS_CLEAR_BATCH.wanted)}, gasFee: ${fmtNum(GAS_CLEAR_BATCH.fee)} ugnot).`;
+      }
+    }
+
+    function setIntentMode(nextMode) {
+      intentMode = nextMode;
+      const btnBuy = document.getElementById("mode-buy");
+      const btnSell = document.getElementById("mode-sell");
+      const btnClear = document.getElementById("mode-clear");
+
+      btnBuy.className = nextMode === "buy" ? "is-buy" : "";
+      btnSell.className = nextMode === "sell" ? "is-sell" : "";
+      btnClear.className = nextMode === "clear" ? "is-clear" : "";
+      btnBuy.setAttribute("aria-selected", String(nextMode === "buy"));
+      btnSell.setAttribute("aria-selected", String(nextMode === "sell"));
+      btnClear.setAttribute("aria-selected", String(nextMode === "clear"));
+
+      if (nextMode === "buy" && document.getElementById("in-price").value === "1800000") {
+        document.getElementById("in-price").value = "2400000";
+      } else if (nextMode === "sell" && document.getElementById("in-price").value === "2400000") {
+        document.getElementById("in-price").value = "1800000";
+      }
+      syncOrderRailLabels();
+    }
+
+    function setActiveMarket(marketId) {
+      if (!MARKET_META[marketId]) return;
+      activeMarketId = marketId;
+      const mkt = getActiveMarket();
+
+      const tab1 = document.getElementById("mkt-tab-1");
+      const tab2 = document.getElementById("mkt-tab-2");
+      tab1.className = marketId === 1 ? "market-tab is-active" : "market-tab";
+      tab2.className = marketId === 2 ? "market-tab is-active" : "market-tab";
+      tab1.setAttribute("aria-selected", String(marketId === 1));
+      tab2.setAttribute("aria-selected", String(marketId === 2));
+
+      document.getElementById("m-eyebrow").textContent = mkt.eyebrow;
+      document.getElementById("m-unit").textContent = `${mkt.quoteDenom} / EMBR`;
+      document.getElementById("surface-meta").textContent =
+        `Rendered from r/nym-continuum418/continuum:market/${mkt.id} vm/qrender`;
+      document.getElementById("th-vault-quote").textContent = `Quote (${mkt.quoteDenom})`;
+      document.getElementById("th-batch-gross").textContent = `Gross (${mkt.quoteDenom})`;
+      document.getElementById("th-batch-fee").textContent = `Fee (${mkt.quoteDenom})`;
+
+      liveBaseReserve = mkt.defaultReserve;
+      liveSpotPrice = mkt.defaultSpot;
+
+      syncOrderRailLabels();
+      updateSimulator();
+      refreshLive();
+    }
+
+    async function refreshLive() {
+      const mkt = getActiveMarket();
+      const reqId = ++rpcReqSeq;
+      const statusEl = document.getElementById("rpc-status");
+      statusEl.textContent = `onyx-1 | Querying #${mkt.id}`;
+      try {
+        const md = await rpcAbciRead("vm/qrender", `${CONTINUUM_PKG}:market/${mkt.id}`);
+        if (reqId !== rpcReqSeq) return;
+        const d = parseMarketMarkdown(md);
+
+        document.getElementById("m-last").textContent = d.lastP;
+        document.getElementById("m-prev").textContent = d.prevP;
+        const totalVol = d.batches.reduce((acc, b) => acc + (parseInt(String(b.matched).replace(/,/g, ""), 10) || 0), 0);
+        document.getElementById("m-vol").textContent = `${fmtNum(totalVol)} EMBR`;
+        document.getElementById("m-batch").textContent = `${d.batchCount} / ${d.fee}`;
+        document.getElementById("m-evicted").textContent = d.evicted;
+
+        const svgBox = document.getElementById("svg-container");
+        if (d.svgUri) {
+          const themedUri = rethemeSVGForEditorialPaper(d.svgUri);
+          svgBox.innerHTML = `<img src="${themedUri}" alt="Live Walrasian Equilibrium Chart for Market #${mkt.id} from onyx-1" />`;
+        }
+
+        document.getElementById("vault-count").textContent = `${d.vaults.length} isolated vaults`;
+        document.getElementById("vault-rows").innerHTML = d.vaults.length
+          ? d.vaults.map(v => {
+              const stateCls = v.state.toLowerCase() === "active" ? "pill pill-forest" : "pill pill-muted";
+              return `
+                <tr>
+                  <td><a class="row-link" href="${esc(v.href)}" target="_blank" rel="noreferrer">${esc(v.id)}</a></td>
+                  <td>${esc(v.law)}</td>
+                  <td class="addr">${esc(v.addr)}</td>
+                  <td class="num">${esc(fmtIntDisplay(v.base))}</td>
+                  <td class="num">${esc(fmtIntDisplay(v.quote))}</td>
+                  <td class="num">${esc(fmtIntDisplay(v.fills))}</td>
+                  <td><span class="${stateCls}">${esc(v.state)}</span></td>
+                </tr>`;
+            }).join("")
+          : `<tr><td colspan="7" class="empty-cell">No vaults registered on Market #${mkt.id}.</td></tr>`;
+
+        const latestBatchLabel = d.batches.length ? d.batches[0].id : "#1";
+        document.getElementById("intent-count").textContent = `${d.pending.length} resting`;
+        document.getElementById("intent-rows").innerHTML = d.pending.length
+          ? d.pending.map(it => {
+              const isBuy = it.side.toUpperCase() === "BUY";
+              const badgeCls = isBuy ? "pill pill-forest" : "pill pill-vermilion";
+              return `
+                <tr>
+                  <td><strong>${esc(it.id)}</strong></td>
+                  <td><span class="${badgeCls}">${esc(it.side)}</span></td>
+                  <td class="num">${esc(fmtIntDisplay(it.base))}</td>
+                  <td class="num">${esc(it.limit)}</td>
+                  <td class="num">${esc(it.escrow)}</td>
+                </tr>`;
+            }).join("")
+          : `<tr><td colspan="5" class="empty-cell">No resting intents in queue - all orders cleared in Batch ${esc(latestBatchLabel)}.</td></tr>`;
+
+        document.getElementById("batch-count").textContent = `${d.batches.length} cleared batches`;
+        document.getElementById("batch-rows").innerHTML = d.batches.length
+          ? d.batches.map(b => `
+              <tr>
+                <td><strong>${esc(b.id)}</strong></td>
+                <td class="num">${esc(b.height)}</td>
+                <td class="num" style="color:var(--forest);font-weight:600;">${esc(b.price)}</td>
+                <td class="num">${esc(fmtIntDisplay(b.matched))}</td>
+                <td class="num">${esc(fmtIntDisplay(b.gross))}</td>
+                <td class="num">${esc(fmtIntDisplay(b.fee))}</td>
+                <td class="num">${esc(b.vaults)}</td>
+                <td class="num">${esc(b.orders)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="8" class="empty-cell">No batches cleared yet.</td></tr>`;
+
+        const sumBase = d.vaults.reduce((sum, v) => sum + (parseInt(String(v.base).replace(/,/g, ""), 10) || 0), 0);
+        if (sumBase > 0) liveBaseReserve = sumBase;
+        const parsedP = parseFloat(String(d.lastP).replace(/[^0-9.]/g, ""));
+        if (!isNaN(parsedP) && parsedP > 0) liveSpotPrice = parsedP;
+        updateSimulator();
+
+        statusEl.textContent = `onyx-1 | Market #${mkt.id} Live`;
+      } catch (err) {
+        if (reqId !== rpcReqSeq) return;
+        statusEl.textContent = "onyx-1 | RPC Error";
+        setConsoleMessage(document.getElementById("tx-log"), "err", "RPC query error: " + (err?.message || String(err)));
+      }
+    }
+
+    function updateSimulator() {
+      const mkt = getActiveMarket();
+      const qty = parseInt(document.getElementById("sim-qty").value, 10) || 1500;
+      document.getElementById("sim-qty-lbl").textContent = `${fmtNum(qty)} EMBR`;
+
+      const x = Math.max(liveBaseReserve, 16000);
+      const spot = liveSpotPrice > 0 ? liveSpotPrice : mkt.defaultSpot;
+      const y = x * spot;
+      const fee = 0.002; // 20 bps market fee on both Market #1 and Market #2
+      const frontrunQty = Math.max(20, Math.round(0.35 * qty));
+
+      let ammSeqPrice;
+      let ammSandwichedPrice;
+      let walrasPrice;
+      let seqSlipBps;
+      let sandwichBps;
+      let walrasDragBps;
+      let savedQuote;
+      let netSavingsBps;
+
+      if (simSide === "buy") {
+        const effXSeq = Math.max(x - qty, 1);
+        ammSeqPrice = ((y * qty) / effXSeq / qty) * (1 + fee);
+
+        const xAfterFrontrun = Math.max(x - frontrunQty, qty + 1);
+        const yAfterFrontrun = (x * y) / xAfterFrontrun;
+        ammSandwichedPrice = ((yAfterFrontrun * qty) / Math.max(xAfterFrontrun - qty, 1) / qty) * (1 + fee);
+
+        walrasPrice = spot * (1 + 0.45 * (qty / x)) * (1 + fee);
+
+        seqSlipBps = Math.max(1, Math.round(((ammSeqPrice - spot) / spot) * 10000));
+        sandwichBps = Math.max(1, Math.round(((ammSandwichedPrice - ammSeqPrice) / spot) * 10000));
+        walrasDragBps = Math.max(1, Math.round(((walrasPrice - spot) / spot) * 10000));
+        savedQuote = Math.max(0, Math.round((ammSandwichedPrice - walrasPrice) * qty));
+        netSavingsBps = Math.max(0, (seqSlipBps + sandwichBps) - walrasDragBps);
+      } else {
+        ammSeqPrice = ((y * qty) / (x + qty) / qty) * (1 - fee);
+
+        const xAfterFrontrun = x + frontrunQty;
+        const yAfterFrontrun = (x * y) / xAfterFrontrun;
+        ammSandwichedPrice = ((yAfterFrontrun * qty) / (xAfterFrontrun + qty) / qty) * (1 - fee);
+
+        walrasPrice = spot * (1 - 0.45 * (qty / x)) * (1 - fee);
+
+        seqSlipBps = Math.max(1, Math.round(((spot - ammSeqPrice) / spot) * 10000));
+        sandwichBps = Math.max(1, Math.round(((ammSeqPrice - ammSandwichedPrice) / spot) * 10000));
+        walrasDragBps = Math.max(1, Math.round(((spot - walrasPrice) / spot) * 10000));
+        savedQuote = Math.max(0, Math.round((walrasPrice - ammSandwichedPrice) * qty));
+        netSavingsBps = Math.max(0, (seqSlipBps + sandwichBps) - walrasDragBps);
+      }
+
+      const totalAmmDragBps = seqSlipBps + sandwichBps;
+      const scaleMax = Math.max(totalAmmDragBps, walrasDragBps, 100);
+      const slipPct = Math.min(100, Math.max(3, Math.round((seqSlipBps / scaleMax) * 100)));
+      const mevPct = Math.min(100 - slipPct, Math.max(3, Math.round((sandwichBps / scaleMax) * 100)));
+      const walrasPct = Math.min(100, Math.max(3, Math.round((walrasDragBps / scaleMax) * 100)));
+
+      document.getElementById("sim-walras").textContent = `${walrasPrice.toFixed(4)} ${mkt.quoteDenom}`;
+      document.getElementById("sim-amm").textContent = `${ammSandwichedPrice.toFixed(4)} ${mkt.quoteDenom}`;
+      document.getElementById("sim-amm-sub").textContent =
+        `${seqSlipBps} bps xy=k slip + ${sandwichBps} bps sandwich`;
+
+      document.getElementById("sim-bps-saved").textContent = `+${netSavingsBps} bps saved`;
+      document.getElementById("meter-amm-lbl").textContent =
+        `${totalAmmDragBps} bps (${seqSlipBps} slip + ${sandwichBps} MEV)`;
+      document.getElementById("meter-walras-lbl").textContent =
+        `${walrasDragBps} bps (0 bps MEV)`;
+
+      document.getElementById("meter-bar-slip").style.width = `${slipPct}%`;
+      document.getElementById("meter-bar-mev").style.width = `${mevPct}%`;
+      document.getElementById("meter-bar-walras").style.width = `${walrasPct}%`;
+
+      document.getElementById("sim-impact").textContent =
+        `Uniform p* saves ~${fmtNum(savedQuote)} ${mkt.quoteDenom} (+${netSavingsBps} bps) vs sandwiched xy=k AMM`;
+      document.getElementById("sim-note").textContent =
+        `Market #${mkt.id} depth: ${fmtNum(x)} EMBR anchored at p* = ${spot.toFixed(4)} ${mkt.quoteDenom} (20 bps fee). CoW crossing + uniform clearing eliminate intra-block sandwich profits.`;
+    }
+
+    async function connectAdena() {
+      const logEl = document.getElementById("tx-log");
+      if (!window.adena) {
+        setConsoleMessage(logEl, "err", "Adena wallet extension not detected. Install from https://adena.app/");
+        return;
+      }
+      try {
+        await window.adena.AddEstablish("Continuum Terminal");
+        const acc = await window.adena.GetAccount();
+        if (acc?.status === "failure") {
+          setConsoleMessage(logEl, "err", "Adena account error: " + (acc?.message || JSON.stringify(acc)));
+          return;
+        }
+        connectedWallet = acc?.data?.address || "";
+        document.getElementById("wallet-addr").textContent = connectedWallet
+          ? `${connectedWallet.slice(0, 8)}...${connectedWallet.slice(-5)}`
+          : "Connected";
+        setConsoleMessage(logEl, "ok", "Connected Adena: " + connectedWallet);
+      } catch (e) {
+        setConsoleMessage(logEl, "err", "Adena connect error: " + (e?.message || String(e)));
+      }
+    }
+
+    async function submitAdenaCall(pkgPath, fnName, args, sendStr, gasCfg) {
+      const logEl = document.getElementById("tx-log");
+      if (!window.adena || !connectedWallet) {
+        setConsoleMessage(logEl, "err", "Connect Adena first (or click Copy gnokey CLI).");
+        return;
+      }
+      const gas = gasCfg || GAS_INTENT_CALL;
+      setConsoleMessage(
+        logEl,
+        "neutral",
+        `Broadcasting ${fnName} (gasWanted=${fmtNum(gas.wanted)}, gasFee=${fmtNum(gas.fee)} ugnot)...`
+      );
+      try {
+        const res = await window.adena.DoContract({
+          messages: [{
+            type: "/vm.m_call",
+            value: {
+              caller: connectedWallet,
+              send: sendStr || "",
+              pkg_path: pkgPath,
+              func: fnName,
+              args
+            }
+          }],
+          gasFee: gas.fee,
+          gasWanted: gas.wanted
+        });
+        if (!res || res.status === "failure" || (typeof res.code === "number" && res.code !== 0)) {
+          const reason = res?.message || res?.data?.message || res?.type || "Contract execution failed";
+          setConsoleMessage(logEl, "err", `${fnName} failed: ${reason}\n${JSON.stringify(res, null, 2)}`);
+          return;
+        }
+        setConsoleMessage(logEl, "ok", `${fnName} broadcast succeeded:\n${JSON.stringify(res, null, 2)}`);
+        setTimeout(refreshLive, 3500);
+      } catch (e) {
+        setConsoleMessage(logEl, "err", `Tx failed (${fnName}): ${e?.message || String(e)}`);
+      }
+    }
+
+    async function copyToClipboardWithFallback(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          // Fall through to off-screen textarea fallback.
+        }
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "readonly");
+      area.style.position = "fixed";
+      area.style.top = "-9999px";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (_) {
+        copied = false;
+      }
+      document.body.removeChild(area);
+      return copied;
+    }
+
+    function buildModeCliCommand() {
+      const mkt = getActiveMarket();
+      const mId = String(mkt.id);
+
+      if (intentMode === "buy") {
+        const check = validateBuyOrder();
+        if (!check.ok) return { ok: false, error: check.error };
+        if (!mkt.isGRC20Quote) {
+          return {
+            ok: true,
+            cmd: `gnokey maketx call -pkgpath ${CONTINUUM_PKG} -func SubmitBuyIntent -args ${mId} -args ${check.qty} -args ${check.price} -send ${check.reqQuote}ugnot -gas-fee ${GAS_INTENT_CALL.fee}ugnot -gas-wanted ${GAS_INTENT_CALL.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`
+          };
+        }
+        const cmdApproveUsdc = `gnokey maketx call -pkgpath ${ARENA_PKG} -func ApproveUSDC -args ${CONTINUUM_HUB_ADDR} -args ${check.reqQuote} -gas-fee ${GAS_INTENT_CALL.fee}ugnot -gas-wanted ${GAS_INTENT_CALL.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`;
+        const cmdBuyGrc20 = `gnokey maketx call -pkgpath ${CONTINUUM_PKG} -func SubmitBuyIntentGRC20 -args ${mId} -args ${check.qty} -args ${check.price} -gas-fee ${GAS_INTENT_CALL.fee}ugnot -gas-wanted ${GAS_INTENT_CALL.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`;
+        return { ok: true, cmd: `${cmdApproveUsdc}\n${cmdBuyGrc20}` };
+      }
+
+      if (intentMode === "sell") {
+        const check = validateSellOrder(true);
+        if (!check.ok) return { ok: false, error: check.error };
+        const cmdApprove = `gnokey maketx call -pkgpath ${ARENA_PKG} -func Approve -args ${CONTINUUM_HUB_ADDR} -args ${check.qty} -gas-fee ${GAS_INTENT_CALL.fee}ugnot -gas-wanted ${GAS_INTENT_CALL.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`;
+        const cmdSell = `gnokey maketx call -pkgpath ${CONTINUUM_PKG} -func SubmitSellIntent -args ${mId} -args ${check.qty} -args ${check.price} -gas-fee ${GAS_INTENT_CALL.fee}ugnot -gas-wanted ${GAS_INTENT_CALL.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`;
+        return { ok: true, cmd: `${cmdApprove}\n${cmdSell}` };
+      }
+
+      return {
+        ok: true,
+        cmd: `gnokey maketx call -pkgpath ${CONTINUUM_PKG} -func ClearBatch -args ${mId} -gas-fee ${GAS_CLEAR_BATCH.fee}ugnot -gas-wanted ${GAS_CLEAR_BATCH.wanted} -broadcast -chainid onyx-1 -remote ${ONYX_RPC_URL} <your-key>`
+      };
+    }
+
+    document.getElementById("mkt-tab-1").addEventListener("click", () => setActiveMarket(1));
+    document.getElementById("mkt-tab-2").addEventListener("click", () => setActiveMarket(2));
+
+    document.getElementById("sim-side-buy").addEventListener("click", () => {
+      simSide = "buy";
+      document.getElementById("sim-side-buy").className = "active-buy";
+      document.getElementById("sim-side-sell").className = "";
+      updateSimulator();
+    });
+    document.getElementById("sim-side-sell").addEventListener("click", () => {
+      simSide = "sell";
+      document.getElementById("sim-side-sell").className = "active-sell";
+      document.getElementById("sim-side-buy").className = "";
+      updateSimulator();
+    });
+    document.getElementById("sim-qty").addEventListener("input", updateSimulator);
+
+    document.getElementById("mode-buy").addEventListener("click", () => setIntentMode("buy"));
+    document.getElementById("mode-sell").addEventListener("click", () => setIntentMode("sell"));
+    document.getElementById("mode-clear").addEventListener("click", () => setIntentMode("clear"));
+    document.getElementById("in-qty").addEventListener("input", refreshIntentFormPreview);
+    document.getElementById("in-price").addEventListener("input", refreshIntentFormPreview);
+
+    document.getElementById("btn-refresh").addEventListener("click", refreshLive);
+    document.getElementById("btn-adena").addEventListener("click", connectAdena);
+
+    document.getElementById("btn-buy-native").addEventListener("click", () => {
+      const check = validateBuyOrder();
+      if (!check.ok) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", check.error);
+        return;
+      }
+      submitAdenaCall(
+        CONTINUUM_PKG,
+        "SubmitBuyIntent",
+        [String(activeMarketId), String(check.qty), String(check.price)],
+        `${check.reqQuote}ugnot`,
+        GAS_INTENT_CALL
+      );
+    });
+
+    document.getElementById("btn-faucet-usdc").addEventListener("click", () => {
+      submitAdenaCall(ARENA_PKG, "FaucetUSDC", [], "", GAS_INTENT_CALL);
+    });
+
+    document.getElementById("btn-approve-usdc").addEventListener("click", () => {
+      const check = validateBuyOrder();
+      if (!check.ok) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", check.error);
+        return;
+      }
+      submitAdenaCall(ARENA_PKG, "ApproveUSDC", [CONTINUUM_HUB_ADDR, String(check.reqQuote)], "", GAS_INTENT_CALL);
+    });
+
+    document.getElementById("btn-buy-grc20").addEventListener("click", () => {
+      const check = validateBuyOrder();
+      if (!check.ok) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", check.error);
+        return;
+      }
+      submitAdenaCall(
+        CONTINUUM_PKG,
+        "SubmitBuyIntentGRC20",
+        [String(activeMarketId), String(check.qty), String(check.price)],
+        "",
+        GAS_INTENT_CALL
+      );
+    });
+
+    document.getElementById("btn-faucet-embr").addEventListener("click", () => {
+      submitAdenaCall(ARENA_PKG, "Faucet", [], "", GAS_INTENT_CALL);
+    });
+
+    document.getElementById("btn-approve-embr").addEventListener("click", () => {
+      const check = validateSellOrder(false);
+      if (!check.ok) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", check.error);
+        return;
+      }
+      submitAdenaCall(ARENA_PKG, "Approve", [CONTINUUM_HUB_ADDR, String(check.qty)], "", GAS_INTENT_CALL);
+    });
+
+    document.getElementById("btn-sell").addEventListener("click", () => {
+      const check = validateSellOrder(true);
+      if (!check.ok) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", check.error);
+        return;
+      }
+      submitAdenaCall(
+        CONTINUUM_PKG,
+        "SubmitSellIntent",
+        [String(activeMarketId), String(check.qty), String(check.price)],
+        "",
+        GAS_INTENT_CALL
+      );
+    });
+
+    const triggerClearBatch = () => {
+      submitAdenaCall(CONTINUUM_PKG, "ClearBatch", [String(activeMarketId)], "", GAS_CLEAR_BATCH);
+    };
+    document.getElementById("btn-clear-buy-native").addEventListener("click", triggerClearBatch);
+    document.getElementById("btn-clear-buy-grc20").addEventListener("click", triggerClearBatch);
+    document.getElementById("btn-clear-sell").addEventListener("click", triggerClearBatch);
+    document.getElementById("btn-clear-main").addEventListener("click", triggerClearBatch);
+
+    document.getElementById("btn-cancel").addEventListener("click", () => {
+      const id = parseWholeInt(document.getElementById("in-cancel-id").value);
+      if (isNaN(id) || id <= 0) {
+        setConsoleMessage(document.getElementById("tx-log"), "err", "Enter a valid pending Intent ID >= 1 to cancel.");
+        return;
+      }
+      submitAdenaCall(CONTINUUM_PKG, "CancelIntent", [String(activeMarketId), String(id)], "", GAS_INTENT_CALL);
+    });
+
+    document.getElementById("btn-copy-cli").addEventListener("click", async () => {
+      const logEl = document.getElementById("tx-log");
+      const built = buildModeCliCommand();
+      if (!built.ok) {
+        setConsoleMessage(logEl, "err", built.error);
+        return;
+      }
+      const copied = await copyToClipboardWithFallback(built.cmd);
+      setConsoleMessage(
+        logEl,
+        copied ? "ok" : "neutral",
+        (copied ? "Copied gnokey CLI to clipboard:\n" : "Select and copy gnokey CLI:\n") + built.cmd
+      );
+    });
+
+    setActiveMarket(1);
+  </script>
+</body>
+</html>
